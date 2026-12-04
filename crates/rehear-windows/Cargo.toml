@@ -1,0 +1,61 @@
+[package]
+name = "rehear-windows"
+description = "rehear. for Windows: tray utility that keeps the last minutes of system audio and microphone."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "rehear"
+path = "src/main.rs"
+
+[dependencies]
+rehear-core = { path = "../rehear-core" }
+
+# The official Microsoft bindings are the only external runtime dependency: every
+# API used (WASAPI, Media Foundation, Shell, Win32 UI, registry) is part of Windows.
+[target.'cfg(windows)'.dependencies.windows-core]
+# Needed by the `#[implement]` macro (COM callbacks: device notifications, process
+# loopback activation).
+version = "0.62.2"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62.2"
+features = [
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_Media_KernelStreaming",
+    "Win32_Media_MediaFoundation",
+    "Win32_Media_Multimedia",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Performance",
+    "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Controls",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[build-dependencies]
+# Compiles resources/rehear.rc (icons, manifest, version info) with the Windows SDK's
+# RC.EXE. Cargo has no built-in way to link a .rc file.
+embed-resource = "3.0.12"

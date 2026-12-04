@@ -1,0 +1,38 @@
+# Copy to .github/workflows/ci.yml to enable GitHub Actions.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  core:
+    name: rehear-core (Linux, no hardware)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p rehear-core
+
+  windows:
+    name: Windows (x64 tests, x64 + ARM64 builds)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
+      # Includes the Media Foundation codec / M4A tests (no audio device needed).
+      - run: cargo test --workspace
+      - run: cargo build --release -p rehear-windows --target x86_64-pc-windows-msvc
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - run: cargo build --release -p rehear-windows --target aarch64-pc-windows-msvc
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rehear-windows
+          path: |
+            target/x86_64-pc-windows-msvc/release/rehear.exe
+            target/aarch64-pc-windows-msvc/release/rehear.exe

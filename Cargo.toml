@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["crates/rehear-core", "crates/rehear-windows"]
+default-members = ["crates/rehear-core", "crates/rehear-windows"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+authors = ["rehear."]
+repository = "https://github.com/gaia-j/rehear-win"
+rust-version = "1.80"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+# The core is pure number crunching (resampler, limiter, test codec); unoptimised
+# tests take minutes, so the dependency is optimised even in dev/test builds.
+[profile.dev.package.rehear-core]
+opt-level = 2
+
+[profile.test]
+opt-level = 1

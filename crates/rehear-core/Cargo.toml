@@ -1,0 +1,11 @@
+[package]
+name = "rehear-core"
+description = "Platform-independent core of rehear.: rolling buffer, time model, drift correction, export."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# None on purpose: everything here is plain std so it builds and tests on any OS.
